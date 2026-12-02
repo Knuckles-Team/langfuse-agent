@@ -1,6 +1,7 @@
 #!/usr/bin/env python
 import logging
 import math
+import re
 from collections.abc import Mapping
 from typing import Any
 
@@ -9,6 +10,16 @@ from scion_sdk.config import setting
 from scion_sdk.exceptions import ApiError, AuthError
 
 logger = logging.getLogger(__name__)
+
+# Regex patterns for masking sensitive data in logs.
+_API_KEY_PATTERN = re.compile(r'[A-Za-z0-9]{32,}')
+_PROJECT_ID_PATTERN = re.compile(r'/projects/[^/\s]+')
+
+
+def _sanitize_for_logging(value: str) -> str:
+    """Return a log-safe version with sensitive identifiers masked."""
+    value = _PROJECT_ID_PATTERN.sub("/projects/[REDACTED_PROJECT_ID]", value)
+    return value
 
 
 class BaseApiClient:
@@ -35,6 +46,11 @@ class BaseApiClient:
         supplied_transport = dict(transport_kwargs or {})
         if not supplied_transport.keys() <= {"verify", "cert", "proxies"}:
             raise ValueError("langfuse_transport_contract_invalid")
+        # Prevent insecure SSL configuration.
+        if "verify" in supplied_transport and not supplied_transport["verify"]:
+            raise ValueError(
+                "SSL verification cannot be disabled for Langfuse API connections"
+            )
         self._transport_kwargs = supplied_transport
 
     def _request(
@@ -63,4 +79,9 @@ class BaseApiClient:
                 return response.json()
             return {"success": True}
         except requests.exceptions.RequestException as e:
+            # Sanitize the URL before logging to prevent secret exposure.
+            safe_url = _sanitize_for_logging(url)
+            logger.debug(
+                "langfuse_api request failed: %s %s — %s", method, safe_url, e
+            )
             raise ApiError(f"langfuse_api_request_failed:{type(e).__name__}") from None
