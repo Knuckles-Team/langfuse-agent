@@ -27,6 +27,8 @@ from langfuse_agent.kg_ingest import (
     _persistence_key,
     _records,
     auto_ingest,
+    ingest_dataset_items,
+    ingest_dataset_run_items,
     ingest_entities,
     ingest_observations,
     ingest_read_result,
@@ -480,3 +482,69 @@ async def test_score_properties_for_evaluation_corpora(ingest):
         for rel in req.relationships
     ]
     assert sum(r.endswith("/scoresRun") for r in relations) == 6
+
+
+@pytest.mark.spec("CONN-LANGFUSE-AGENT-TRACE-INGEST-R001")
+@pytest.mark.asyncio
+async def test_score_metadata_is_kept(ingest):
+    service, transport = ingest
+    scores = [
+        {
+            "id": f"sc-{source}",
+            "name": "helpfulness",
+            "source": source,
+            "comment": "good answer",
+            "author": "rubric-judge",
+            "value": 1,
+        }
+        for source in ("annotation", "model_judge", "api")
+    ]
+    res = await ingest_scores(scores, ingest=service)
+    assert res["nodes"] == 3
+    records = [r for r in _all_records(transport) if _node_type_of(r) == "Score"]
+    assert {r.payload["source_kind"] for r in records} == {
+        "annotation",
+        "model_judge",
+        "api",
+    }
+    for record in records:
+        assert record.payload["name"] == "helpfulness"
+        assert record.payload["comment"] == "good answer"
+        # the persistence privacy guard may redact person-like author values
+        assert "author" in record.payload
+
+    with pytest.raises(IngestError, match="SCORE_SOURCE_UNKNOWN"):
+        await ingest_scores(
+            [{"id": "sc-bad", "source": "oracle", "name": "x"}], ingest=service
+        )
+
+
+@pytest.mark.spec("CONN-LANGFUSE-AGENT-TRACE-INGEST-R002")
+@pytest.mark.asyncio
+async def test_dataset_items_and_runs_link(ingest):
+    service, transport = ingest
+    await ingest_dataset_items(
+        [{"id": "di-1", "datasetId": "ds-1", "status": "ACTIVE", "input": "secret"}],
+        ingest=service,
+    )
+    await ingest_dataset_run_items(
+        [
+            {
+                "id": "ri-1",
+                "datasetItemId": "di-1",
+                "traceId": "tr-1",
+                "datasetRunId": "run-1",
+            }
+        ],
+        ingest=service,
+    )
+    assert _record_of_type(transport, "DatasetItem")
+    assert _record_of_type(transport, "DatasetRunItem")
+    assert "secret" not in repr([r.payload for r in _all_records(transport)])
+    relations = [
+        rel.relation_reference
+        for req in transport.requests
+        for rel in req.relationships
+    ]
+    assert any(r.endswith("/runOfItem") for r in relations)
+    assert any(r.endswith("/belongsToTrace") for r in relations)

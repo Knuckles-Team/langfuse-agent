@@ -88,9 +88,14 @@ _OBSERVABILITY_PERSISTENCE_POLICY: dict[str, tuple[str, frozenset[str]]] = {
                 "split",
                 "datatype",
                 "timestamp",
+                "name",
+                "sourcekind",
+                "comment",
             }
         ),
     ),
+    "datasetitem": ("DatasetItem", frozenset({"status", "timestamp"})),
+    "datasetrunitem": ("DatasetRunItem", frozenset({"timestamp"})),
 }
 _NUMERIC_FIELDS = frozenset(
     {
@@ -104,6 +109,10 @@ _NUMERIC_FIELDS = frozenset(
     }
 )
 _LABEL_FIELDS = frozenset({"author", "split"})
+_MAX_COMMENT_CHARS = 500
+#: Score fields whose free-form value is bounded here and sanitized by the guard.
+_SCORE_NAME_FIELD = "name"
+_SCORE_COMMENT_FIELD = "comment"
 _LABEL_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$")
 _TIMESTAMP_FIELDS = frozenset({"endtime", "starttime", "timestamp"})
 _ENUM_FIELDS = {
@@ -111,6 +120,8 @@ _ENUM_FIELDS = {
     "graderkind": frozenset(
         {"annotation", "api", "human", "model_judge", "trace_metric"}
     ),
+    "sourcekind": frozenset({"annotation", "api", "model_judge"}),
+    "status": frozenset({"ACTIVE", "ARCHIVED"}),
     "level": frozenset({"DEBUG", "DEFAULT", "ERROR", "WARNING"}),
     "observationtype": frozenset({"EVENT", "GENERATION", "SPAN"}),
 }
@@ -226,11 +237,18 @@ def _entity_payload_fields(
     entity: dict[str, Any], allowed_fields: frozenset[str]
 ) -> dict[str, Any]:
     payload: dict[str, Any] = {}
+    is_score = str(entity.get("node_type") or "").casefold() == "score"
     for key_name, value in entity.items():
         field = _field_name(key_name)
         if field not in allowed_fields:
             continue
-        safe_value = _safe_observability_value(field, value)
+        if is_score and field == _SCORE_NAME_FIELD:
+            safe_value = _safe_label_value(value)
+        elif is_score and field == _SCORE_COMMENT_FIELD:
+            rendered = str(value or "").strip()
+            safe_value = rendered[:_MAX_COMMENT_CHARS] or None
+        else:
+            safe_value = _safe_observability_value(field, value)
         if safe_value is not None:
             payload[key_name] = safe_value
     return payload
@@ -632,6 +650,22 @@ def _first(record: dict[str, Any], *keys: str) -> Any:
     return None
 
 
+#: Langfuse names a model-judge score source ``EVAL``.
+_SCORE_SOURCE_ALIASES = {"eval": "model_judge"}
+
+
+def _score_source_kind(record: dict[str, Any]) -> str | None:
+    """Return the closed-set source kind of a score, or refuse an unknown one."""
+    raw = _first(record, "sourceKind", "source_kind", "source")
+    if raw is None:
+        return None
+    rendered = str(raw).strip().casefold()
+    rendered = _SCORE_SOURCE_ALIASES.get(rendered, rendered)
+    if rendered not in _ENUM_FIELDS["sourcekind"]:
+        raise IngestError(f"SCORE_SOURCE_UNKNOWN: unknown score source kind {raw!r}")
+    return rendered
+
+
 async def ingest_scores(
     scores: list[dict[str, Any]],
     *,
@@ -644,11 +678,15 @@ async def ingest_scores(
         sid = sc.get("id")
         if not sid:
             continue
+        source_kind = _score_source_kind(sc)
         node_id = f"langfuse:score:{sid}"
         entities.append(
             {
                 "id": node_id,
                 "node_type": "Score",
+                "name": sc.get("name"),
+                "source_kind": source_kind,
+                "comment": sc.get("comment"),
                 "scoreValue": sc.get("value"),
                 "value": sc.get("value"),
                 "range_min": _first(sc, "rangeMin", "range_min"),
@@ -691,6 +729,85 @@ async def ingest_scores(
     return await ingest_entities(entities, relationships, ingest=ingest)
 
 
+async def ingest_dataset_items(
+    items: list[dict[str, Any]],
+    *,
+    ingest: KnowledgeIngest | None = None,
+) -> dict[str, int]:
+    """Map dataset items to ``:DatasetItem`` nodes linked to their ``:Dataset``.
+
+    Item input and output payloads are free-form and are never persisted.
+    """
+    entities: list[dict[str, Any]] = []
+    relationships: list[dict[str, Any]] = []
+    for item in items or []:
+        iid = item.get("id")
+        if not iid:
+            continue
+        node_id = f"langfuse:datasetitem:{iid}"
+        entities.append(
+            {
+                "id": node_id,
+                "node_type": "DatasetItem",
+                "status": item.get("status"),
+                "timestamp": _first(item, "createdAt", "timestamp"),
+                "externalToolId": str(iid),
+            }
+        )
+        did = item.get("datasetId")
+        if did:
+            relationships.append(
+                {
+                    "source": node_id,
+                    "target": f"langfuse:dataset:{did}",
+                    "relationship": "inDataset",
+                }
+            )
+    return await ingest_entities(entities, relationships, ingest=ingest)
+
+
+async def ingest_dataset_run_items(
+    run_items: list[dict[str, Any]],
+    *,
+    ingest: KnowledgeIngest | None = None,
+) -> dict[str, int]:
+    """Map dataset-run items to ``:DatasetRunItem`` nodes.
+
+    Each run item links its ``:DatasetItem`` (``runOfItem``) and its ``:Trace``
+    (``belongsToTrace``), and its ``:DatasetRun`` (``inRun``) when known.
+    """
+    entities: list[dict[str, Any]] = []
+    relationships: list[dict[str, Any]] = []
+    for ri in run_items or []:
+        rid = ri.get("id")
+        if not rid:
+            continue
+        node_id = f"langfuse:datasetrunitem:{rid}"
+        entities.append(
+            {
+                "id": node_id,
+                "node_type": "DatasetRunItem",
+                "timestamp": _first(ri, "createdAt", "timestamp"),
+                "externalToolId": str(rid),
+            }
+        )
+        for field, prefix, relation in (
+            ("datasetItemId", "datasetitem", "runOfItem"),
+            ("traceId", "trace", "belongsToTrace"),
+            ("datasetRunId", "datasetrun", "inRun"),
+        ):
+            target = ri.get(field)
+            if target:
+                relationships.append(
+                    {
+                        "source": node_id,
+                        "target": f"langfuse:{prefix}:{target}",
+                        "relationship": relation,
+                    }
+                )
+    return await ingest_entities(entities, relationships, ingest=ingest)
+
+
 # Dispatch used by the observability tool to auto-ingest read results.
 _INGEST_BY_ACTION = {
     "trace_list": ingest_traces,
@@ -698,6 +815,8 @@ _INGEST_BY_ACTION = {
     "observations_get_many": ingest_observations,
     "sessions_list": ingest_sessions,
     "scores_get_many": ingest_scores,
+    "dataset_items_list": ingest_dataset_items,
+    "dataset_run_items_list": ingest_dataset_run_items,
 }
 
 

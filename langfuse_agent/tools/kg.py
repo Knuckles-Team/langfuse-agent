@@ -16,6 +16,8 @@ from scion_sdk.mcp.action_dispatch import parse_json_object
 from langfuse_agent.auth import get_client
 from langfuse_agent.kg_ingest import (
     _records,
+    ingest_dataset_items,
+    ingest_dataset_run_items,
     ingest_observations,
     ingest_scores,
     ingest_sessions,
@@ -28,6 +30,8 @@ _INGESTERS: dict[str, tuple[_IngestFn, str]] = {
     "observations": (ingest_observations, "observations_get_many"),
     "sessions": (ingest_sessions, "sessions_list"),
     "scores": (ingest_scores, "scores_get_many"),
+    "dataset_items": (ingest_dataset_items, "dataset_items_list"),
+    "dataset_run_items": (ingest_dataset_run_items, "dataset_run_items_list"),
 }
 
 
@@ -41,7 +45,7 @@ def register_langfuse_kg_tools(mcp: FastMCP):
     async def langfuse_ingest(
         kind: str = Field(
             default="traces",
-            description="Record kind to ingest: traces, observations, sessions, scores.",
+            description="Record kind to ingest: traces, observations, sessions, scores, dataset_items, dataset_run_items (run items need dataset_id and run_name in params_json).",
         ),
         limit: int = Field(default=50, description="Max records to list and ingest."),
         params_json: str = Field(
@@ -58,20 +62,12 @@ def register_langfuse_kg_tools(mcp: FastMCP):
         """
         if kind not in _INGESTERS:
             raise ValueError(f"Unknown kind. Expected one of: {sorted(_INGESTERS)}.")
-        ingest_fn, _ = _INGESTERS[kind]
+        ingest_fn, method_name = _INGESTERS[kind]
         kwargs = parse_json_object(params_json)
         kwargs.setdefault("limit", limit)
         client = get_client()
 
-        method = getattr(
-            client,
-            {
-                "traces": "trace_list",
-                "observations": "observations_get_many",
-                "sessions": "sessions_list",
-                "scores": "scores_get_many",
-            }[kind],
-        )
+        method = getattr(client, method_name)
         resp = method(**kwargs)
         records = _records(resp)
         result = await ingest_fn(records)

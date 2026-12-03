@@ -29,6 +29,14 @@
     rdfs:label "Score Config" ;
     rdfs:comment "The schema/definition of a score: its name, data type and allowed range or categories (langfuse_score_configs_get)." .
 
+:DatasetItem a owl:Class ;
+    rdfs:label "Dataset Item" ;
+    rdfs:comment "One entry of a dataset: metadata only, never its input or output payload (langfuse_dataset_items_list)." .
+
+:DatasetRunItem a owl:Class ;
+    rdfs:label "Dataset Run Item" ;
+    rdfs:comment "The execution of one dataset item inside a dataset run, linking the item and the trace it produced (langfuse_dataset_run_items_list)." .
+
 :DatasetRun a owl:Class ;
     rdfs:label "Dataset Run" ;
     rdfs:comment "One execution of a dataset against a system under test, aggregating run items and their scores (langfuse_datasets_get_runs)." .
@@ -86,7 +94,38 @@
     rdfs:domain :DatasetRun ;
     rdfs:range core:Dataset .
 
+:runOfItem a owl:ObjectProperty ;
+    rdfs:label "run of item" ;
+    rdfs:comment "Links a DatasetRunItem to the DatasetItem it ran." ;
+    rdfs:domain :DatasetRunItem ;
+    rdfs:range :DatasetItem .
+
+:inDataset a owl:ObjectProperty ;
+    rdfs:label "in dataset" ;
+    rdfs:comment "Links a DatasetItem to the Dataset it belongs to." ;
+    rdfs:domain :DatasetItem ;
+    rdfs:range core:Dataset .
+
+:inRun a owl:ObjectProperty ;
+    rdfs:label "in run" ;
+    rdfs:comment "Links a DatasetRunItem to its DatasetRun." ;
+    rdfs:domain :DatasetRunItem ;
+    rdfs:range :DatasetRun .
+
 # --- fields (owl:DatatypeProperty) ---
+
+:source_kind a owl:DatatypeProperty ;
+    rdfs:label "source kind" ;
+    rdfs:comment "Where the Score came from: annotation, model_judge or api." ;
+    rdfs:domain core:Score ;
+    rdfs:range xsd:string .
+
+:comment a owl:DatatypeProperty ;
+    rdfs:label "comment" ;
+    rdfs:comment "Sanitized, bounded reviewer comment on a Score." ;
+    rdfs:domain core:Score ;
+    rdfs:range xsd:string .
+
 
 :observationType a owl:DatatypeProperty ;
     rdfs:label "observation type" ;
@@ -196,3 +235,5 @@
 <https://knuckles-team.github.io/ontology/connector/langfuse#Trace> rdfs:subClassOf <https://knuckles-team.github.io/ontology/core#Episode> .
 <https://knuckles-team.github.io/ontology/connector/langfuse#DatasetRun> rdfs:subClassOf <https://knuckles-team.github.io/ontology/core#Event> .
 <https://knuckles-team.github.io/ontology/connector/langfuse#ScoreConfig> rdfs:subClassOf <https://knuckles-team.github.io/ontology/core#ConfigurationItem> .
+<https://knuckles-team.github.io/ontology/connector/langfuse#DatasetItem> rdfs:subClassOf <https://knuckles-team.github.io/ontology/core#ConfigurationItem> .
+<https://knuckles-team.github.io/ontology/connector/langfuse#DatasetRunItem> rdfs:subClassOf <https://knuckles-team.github.io/ontology/core#Event> .
