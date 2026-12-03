@@ -18,6 +18,8 @@ from typing import Any
 
 import pytest
 from scion_sdk.ingest import IngestError, KnowledgeIngest
+from scion_sdk.ingest import AcceptedContract
+from langfuse_agent.kg_ingest import CONTRACT
 from medulla.generated.source_ingestion import SourceIngestionRequest
 
 import langfuse_agent.kg_ingest as kg_ingest
@@ -53,6 +55,9 @@ class _FakeTransport:
     def __init__(self) -> None:
         self.requests: list[SourceIngestionRequest] = []
 
+    async def accepted_contract(self, _connector: str) -> AcceptedContract:
+        return AcceptedContract(CONTRACT.digest)
+
     async def source_status(self, _connector: str, _stream: str) -> Any:
         return SimpleNamespace(
             connector=_connector, stream=_stream, accepted_checkpoint=None
@@ -76,7 +81,7 @@ def ingest() -> tuple[KnowledgeIngest, _FakeTransport]:
 
 
 def _node_type_of(record: Any) -> str:
-    return record.mapping_reference.rsplit("/", 1)[-1]
+    return record.mapping_reference.rsplit("#", 1)[-1]
 
 
 def _record_of_type(transport: _FakeTransport, node_type: str) -> Any:
@@ -107,13 +112,9 @@ async def test_ingest_entities_writes_nodes_and_edges(ingest):
     assert {r.record_id for r in request.records}.isdisjoint({"a", "b"})
     assert all(r.record_id.startswith("langfuse:") for r in request.records)
     trace = _record_of_type(transport, "Trace")
-    assert trace.payload["external_access"] == {
-        "is_public": False,
-        "user_emails": [],
-        "group_ids": [],
-        "read_roles": ["kg:read", "kg:write", "kg:admin"],
-        "markings": [],
-    }
+    assert trace.payload["access_public"] is False
+    assert trace.payload["access_read_roles"] == ["kg:read", "kg:write", "kg:admin"]
+    assert trace.payload["access_markings"] == []
     assert len(request.relationships) == 1
     assert request.relationships[0].relation_reference.endswith(
         "relations/Trace/inSession"

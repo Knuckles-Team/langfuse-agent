@@ -16,8 +16,10 @@ import hmac
 import math
 import re
 from datetime import date, datetime
+from pathlib import Path
 from typing import Any
 
+from scion_sdk.adapters.document_sources import access_properties
 from scion_sdk.config import setting
 
 # SDK gap: scion_sdk has no equivalent of scion_sdk.protocols
@@ -33,8 +35,8 @@ from scion_sdk.credentials.resolution import resolve_secret_reference
 from scion_sdk.credentials.resolver import CredentialUnavailableError
 from scion_sdk.ingest import (
     ChangeSet,
+    ContractSource,
     Entity,
-    IngestBinding,
     IngestError,
     KnowledgeIngest,
     Relationship,
@@ -271,7 +273,7 @@ def _prepared_entity(
     # Give authenticated graph readers an explicit, tenant-scoped ACL;
     # absence would quarantine the row and make the safe projection
     # unreadable even to the Arbora parent that governed the write.
-    clean["external_access"] = _METADATA_ACCESS.model_dump()
+    clean.update(access_properties(_METADATA_ACCESS))
     return raw_id, clean
 
 
@@ -353,7 +355,15 @@ def _prepare_for_persistence(
     return prepared, safe_relationships
 
 
-_BINDING = IngestBinding(connector="langfuse-mcp", stream="langfuse")
+#: The local declaration the engine must have accepted: the connector's mappings.
+_DECLARATION = Path(__file__).parent / "ontology" / "mappings" / "source.yaml"
+
+#: The contract every binding of this connector runs under; its digest is the
+#: SHA-256 of the shipped mapping declaration, so a changed declaration is
+#: refused (``contract_not_accepted``) until the engine accepts the new one.
+CONTRACT = ContractSource(digest=hashlib.sha256(_DECLARATION.read_bytes()).hexdigest())
+
+_BINDING = CONTRACT.bind("langfuse-mcp", "langfuse")
 
 _RESERVED_ENTITY_KEYS = frozenset({"id", "node_type"})
 _RESERVED_RELATIONSHIP_KEYS = frozenset({"source", "target", "relationship"})
