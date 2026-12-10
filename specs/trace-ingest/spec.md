@@ -1,5 +1,7 @@
 # CONN-LANGFUSE-AGENT-TRACE-INGEST — Trace, score and dataset ingest from Langfuse
 
+Part: conn.infra.langfuse-agent — langfuse-agent
+
 Owner: langfuse-agent.
 
 ## Purpose and user stories
