@@ -43,7 +43,7 @@ def test_the_served_surface_is_built_instead_of_skipped() -> None:
 
 
 def test_building_a_server_fails_closed_without_a_surface() -> None:
-    with pytest.raises(Exception) as raised:  # noqa: PT011 - any failure to build counts, none may serve an empty surface
+    with pytest.raises(Exception) as raised:  # any failure to build counts, none may serve an empty surface
         build_server("no_such_connector_package", command_args=["--transport", "stdio"])
 
     assert raised.value is not None

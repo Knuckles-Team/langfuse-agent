@@ -1,32 +1,27 @@
 """Tests for __init__.py - Package initialization."""
 
-import pytest
-
 
 class TestPackageInitialization:
     """Tests for package initialization."""
 
     def test_import_core_module(self):
         """Test that core module can be imported."""
-        from langfuse_agent import LangfuseApi  # type: ignore[attr-defined]
+        from langfuse_agent import LangfuseApi
 
         assert LangfuseApi is not None
 
     def test_import_api_class(self):
         """Test that LangfuseApi class is available."""
-        from langfuse_agent import LangfuseApi  # type: ignore[attr-defined]
+        from langfuse_agent import LangfuseApi
 
         assert hasattr(LangfuseApi, "__init__")
         assert hasattr(LangfuseApi, "_request")
 
     def test_import_optional_mcp_module(self):
         """Test that MCP module can be imported when available."""
-        try:
-            from langfuse_agent import _MCP_AVAILABLE
+        from langfuse_agent import _MCP_AVAILABLE
 
-            assert isinstance(_MCP_AVAILABLE, bool)
-        except ImportError:
-            pytest.skip("MCP module not available")
+        assert isinstance(_MCP_AVAILABLE, bool)
 
 
     def test_module_exposes_langfuse_api(self):
@@ -125,14 +120,14 @@ class TestModuleReload:
         import langfuse_agent
 
         # Get initial state
-        initial_api = langfuse_agent.LangfuseApi  # type: ignore[attr-defined]
+        initial_api = langfuse_agent.LangfuseApi
 
         # Reload module
         importlib.reload(langfuse_agent)
 
         # Check that API is still available
         assert hasattr(langfuse_agent, "LangfuseApi")
-        assert langfuse_agent.LangfuseApi == initial_api  # type: ignore[attr-defined]
+        assert langfuse_agent.LangfuseApi == initial_api
 
 
 class TestPackageMetadata:
@@ -146,13 +141,10 @@ class TestPackageMetadata:
 
     def test_package_has_version(self):
         """Test that package has version information."""
-        try:
-            import langfuse_agent
+        import langfuse_agent
 
-            # Version might be in __version__ or from package metadata
-            assert hasattr(langfuse_agent, "__name__")
-        except AttributeError:
-            pytest.skip("Version not directly exposed in __init__")
+        # Version might be in __version__ or from package metadata
+        assert hasattr(langfuse_agent, "__name__")
 
 
 class TestWarningsFiltering:
