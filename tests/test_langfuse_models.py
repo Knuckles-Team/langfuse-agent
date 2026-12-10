@@ -1,5 +1,7 @@
 """Tests for langfuse_models.py - Pydantic models."""
 
+from typing import Any, cast
+
 import pytest
 from pydantic import ValidationError
 
@@ -24,7 +26,9 @@ class TestLangfuseProjectConfig:
     def test_langfuse_project_config_missing_field(self):
         """Test that missing required fields raise ValidationError."""
         with pytest.raises(ValidationError) as exc_info:
-            LangfuseProjectConfig(  # type: ignore[call-arg]
+            # Negative test: the missing field is passed to the real validator
+            # on purpose, so the call is typed as any-argument callable.
+            cast(Any, LangfuseProjectConfig)(
                 public_key="test_public_key",
                 secret_key="test_secret_key",
                 # Missing host
@@ -108,7 +112,9 @@ class TestAnnotationQueue:
     def test_annotation_queue_missing_required_field(self):
         """Test that missing required fields raise ValidationError."""
         with pytest.raises(ValidationError) as exc_info:
-            AnnotationQueue(  # type: ignore[call-arg]
+            # Negative test: the missing fields are passed to the real validator
+            # on purpose, so the call is typed as any-argument callable.
+            cast(Any, AnnotationQueue)(
                 id="queue-123",
                 name="Test Queue",
                 # Missing createdAt and updatedAt
