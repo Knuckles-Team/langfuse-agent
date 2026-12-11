@@ -49,6 +49,7 @@ def test_building_a_server_fails_closed_without_a_surface() -> None:
     assert raised.value is not None
 
 
+@pytest.mark.spec("CONN-LANGFUSE-AGENT-TRACE-INGEST-R004")
 def test_no_action_dispatch_tool_is_served() -> None:
     _, mcp = build_server("langfuse_agent", command_args=["--transport", "stdio"])
 
