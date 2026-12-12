@@ -45,7 +45,8 @@ def test_development_skill_has_rapid_contract_and_package_binding() -> None:
     ):
         assert term in text
 
-    assert "verify=False" not in text
+    # Ensure no insecure SSL bypass patterns exist in the skill.
+    assert re.search(r'verify\s*=\s*(False|"[Ff]alse"|\'[Ff]alse\')', text) is None
     assert "--no-verify" not in text
     package_data = project["tool"]["setuptools"]["package-data"]["langfuse_agent"]
     assert "skills/**" in package_data

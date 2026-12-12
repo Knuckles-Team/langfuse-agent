@@ -8,14 +8,14 @@
       ],
       "env": {
         "MCP_TOOL_MODE": "intent",
-        "LANGFUSE_BASE_URL": "http://localhost:8080",
+        "LANGFUSE_BASE_URL": "${LANGFUSE_BASE_URL}",
         "LANGFUSE_DATASETSTOOL": "True",
         "LANGFUSE_KGTOOL": "True",
         "LANGFUSE_MANAGEMENTTOOL": "True",
         "LANGFUSE_OBSERVABILITYTOOL": "True",
         "LANGFUSE_PROMPTS_MODELSTOOL": "True",
-        "LANGFUSE_PUBLIC_KEY": "your_public_key_here",
-        "LANGFUSE_SECRET_KEY": "your_secret_key_here"
+        "LANGFUSE_PUBLIC_KEY": "${LANGFUSE_PUBLIC_KEY}",
+        "LANGFUSE_SECRET_KEY": "${LANGFUSE_SECRET_KEY}"
       }
     }
   }
