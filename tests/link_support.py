@@ -116,3 +116,20 @@ def key_nodes(changes: list[Any]) -> dict[str, dict[str, Any]]:
         for entity in batch.entities
         if entity.node_type == "LinkKey"
     }
+
+
+def served_declaration(package: str) -> Any:
+    """The declaration read back from the served ``connector://resources`` resource."""
+    import json
+
+    from fastmcp import Client
+    from scion_sdk.connector import build_server
+    from scion_sdk.manifest.sources import IngestSourceDeclaration
+
+    async def read() -> Any:
+        server = build_server(package, command_args=[])[1]
+        async with Client(server) as client:
+            contents = await client.read_resource("connector://resources")
+        return json.loads(contents[0].text)
+
+    return IngestSourceDeclaration.model_validate(asyncio.run(read()))

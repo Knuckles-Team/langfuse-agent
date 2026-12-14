@@ -1,7 +1,7 @@
 """CONN-LANGFUSE-AGENT-TRACE-INGEST-R007: a trace links to the service its metadata names."""
 
 import pytest
-from link_support import emit, key_nodes, link_edges
+from link_support import emit, key_nodes, link_edges, served_declaration
 from scion_sdk.ingest.live_declaration import load_declaration
 from scion_sdk.links import declaration_problem, get_contract, normalize_key
 
@@ -66,3 +66,16 @@ def test_a_trace_with_no_service_emits_no_edge() -> None:
     )
     assert report.state == "completed"
     assert link_edges(changes) == set()
+
+
+@pytest.mark.spec("CONN-LANGFUSE-AGENT-TRACE-INGEST-R007")
+def test_the_served_resources_declare_the_edge() -> None:
+    """The declaration read back from connector://resources keeps the edge."""
+    spec = served_declaration(PACKAGE).source(SOURCE)
+    assert spec is not None
+    (edge,) = spec.edges
+    assert (edge.contract, edge.role, edge.relationship) == (
+        "service-slo-link",
+        "reference",
+        "observesService",
+    )
