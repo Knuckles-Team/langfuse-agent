@@ -10,3 +10,4 @@ Each task line reads `- [ ] T001 [P] [US1] <ID>-R012.4 description`. Order is pr
 - [ ] T004 [US1] CONN-LANGFUSE-AGENT-TRACE-INGEST-R004 Action-dispatch tools split.
 - [x] T005 [US1] CONN-LANGFUSE-AGENT-TRACE-INGEST-R005 Fleet name.
 - [x] T006 [US1] CONN-LANGFUSE-AGENT-TRACE-INGEST-R006 Score properties for evaluation corpora.
+- [x] T007 [US1] CONN-LANGFUSE-AGENT-TRACE-INGEST-R007 Emit the service-slo-link reference edge for traces: declare it, declare the property, and bind the tests.

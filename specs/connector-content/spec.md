@@ -48,3 +48,32 @@ The `langfuse-mcp` server serves its packaged skills, prompts and ontology to an
 | Label | Rows | Design section | Test ID | Evidence |
 |---|---|---|---|---|
 | FR-001 | `CONN-LANGFUSE-AGENT-CONNECTOR-CONTENT-R001` | [plan.md](plan.md) | T-001 | [test-spec.md](test-spec.md) |
+
+## Cross-connector use cases
+
+### CQ-1 Which business services produce traces?
+
+Joins Trace from langfuse-agent with CmdbBusinessService from servicenow-api and FactSheet from leanix-agent.
+
+- Join keys: the shared service key `service:{name}` of the service-slo-link contract; the business service name is the anchor and the trace metadata service is the reference.
+- OWL: `langfuse:observesService` is a sub-property of `core:observesService` with domain `Trace` and range `core:LinkKey`; the engine derives the join over `hasLinkKey`.
+- SHACL: each Trace has at most one observesService; the key matches `service:[a-z0-9-]+`.
+- UQL: match (s:CmdbBusinessService)-[:hasLinkKey]->(k:LinkKey)<-[:observesService]-(t:Trace) return s.name, count(t)
+
+### CQ-2 Which traced services have no uptime monitor?
+
+Joins Trace from langfuse-agent with UptimeMonitor from uptime-kuma-agent and Deployment from container-manager-mcp.
+
+- Join keys: the shared service key `service:{name}`; the deployment service name is the anchor.
+- OWL: `core:observesService` is derived over the key for both observing classes; a service with no UptimeMonitor reference is the open case.
+- SHACL: a key node has a contract and a key property, both strings, and at least one anchor.
+- UQL: match (p:Deployment)-[:hasLinkKey]->(k:LinkKey)<-[:observesService]-(t:Trace) where not exists ((m:UptimeMonitor)-[:observesService]->(k)) return p.name
+
+### CQ-3 Which services have traces and a dashboard?
+
+Joins Trace from langfuse-agent with Dashboard from grafana-mcp and FactSheet from leanix-agent.
+
+- Join keys: the shared service key `service:{name}`; the fact sheet name is the anchor.
+- OWL: `core:observesService` links each observing record to the same key node as the fact sheet.
+- SHACL: a trace whose metadata has no service emits no key edge.
+- UQL: match (f:FactSheet)-[:hasLinkKey]->(k:LinkKey)<-[:observesService]-(t:Trace), (k)<-[:observesService]-(d:Dashboard) return f.name, count(t), d.title

@@ -55,6 +55,14 @@ SOURCES: tuple[Any, ...] = (
             "params_style": "args",
         },
         records_path="data",
+        edges=[
+            {
+                "relationship": "observesService",
+                "target_field": "metadata.service",
+                "contract": "service-slo-link",
+                "role": "reference",
+            },
+        ],
         server="langfuse-mcp",
         text_field="name",
         title_field="name",

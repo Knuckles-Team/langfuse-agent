@@ -49,6 +49,13 @@
     rdfs:domain :Trace ;
     rdfs:range core:Session .
 
+:observesService a owl:ObjectProperty ;
+    rdfs:subPropertyOf core:observesService ;
+    rdfs:label "observes service" ;
+    rdfs:comment "Links a Trace to the shared service key of the service its metadata names (service-slo-link, reference)." ;
+    rdfs:domain :Trace ;
+    rdfs:range core:LinkKey .
+
 :tracedUser a owl:ObjectProperty ;
     rdfs:label "traced user" ;
     rdfs:comment "Links a Trace (or Session) to the Person it is attributed to (userId)." ;
