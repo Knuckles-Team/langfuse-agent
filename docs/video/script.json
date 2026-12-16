@@ -1,0 +1,37 @@
+{
+  "topic": "langfuse-agent — the connector serves its packaged content",
+  "voice": "af_heart",
+  "speed": 165,
+  "sentences": [
+    {
+      "beat": "hook",
+      "source": "README.md",
+      "text": "Langfuse Agent is a production-grade Agent and Model Context Protocol (MCP) server designed to interface directly with the Langfuse LLM Engineering and Observability platform."
+    },
+    {
+      "beat": "framing",
+      "source": "README.md",
+      "text": "langfuse-agent serves its domain over MCP as an agent-connector-sdk connector."
+    },
+    {
+      "beat": "tools",
+      "source": "README.md",
+      "text": "It enables agentic models to query, create, and manage observability traces, datasets, prompt templates, and system configurations."
+    },
+    {
+      "beat": "tools",
+      "source": "README.md",
+      "text": "Consolidated Action-Routed MCP Tools: Minimizes token overhead and eliminates tool bloat in LLM contexts by grouping 80+ methods into 4 optimized, togglable tool modules."
+    },
+    {
+      "beat": "connect",
+      "source": "README.md",
+      "text": "Integrated Graph Agent: Built-in Pydantic AI agent supporting the Agent Control Protocol (ACP) and standard Web interfaces (AG-UI)."
+    },
+    {
+      "beat": "use",
+      "source": "README.md",
+      "text": "Enterprise-Grade Security: Complete support for Eunomia policies, OIDC token delegation, and granular execution context tracking."
+    }
+  ]
+}
