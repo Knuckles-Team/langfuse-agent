@@ -5,6 +5,10 @@ Governing spec: [spec.md](spec.md).
 | Test ID | Requirement | Proving test | Expected observation |
 |---|---|---|---|
 | T-001 | `CONN-LANGFUSE-AGENT-CONNECTOR-CONTENT-R001` | `tests/test_default_content_surfaces.py`, `tests/test_ontology_one_schema.py` | The listings include the packaged skills, ontology and prompts. |
+| T-002 | `CONN-LANGFUSE-AGENT-CONNECTOR-CONTENT-R006` | `tests/test_agent_rows.py` | The prompt `langfuse-agent-evaluation-engineer` has exactly one row and the row names only tools the prompt holds. |
+| T-003 | `CONN-LANGFUSE-AGENT-CONNECTOR-CONTENT-R007` | `tests/test_agent_rows.py` | The prompt `langfuse-agent-operator` has exactly one row and the row names only tools the prompt holds. |
+| T-004 | `CONN-LANGFUSE-AGENT-CONNECTOR-CONTENT-R008` | `tests/test_agent_rows.py` | The prompt `langfuse-agent-platform-administrator` has exactly one row and the row names only tools the prompt holds. |
+| T-005 | `CONN-LANGFUSE-AGENT-CONNECTOR-CONTENT-R009` | `tests/test_agent_rows.py` | The prompt `langfuse-agent-prompt-engineer` has exactly one row and the row names only tools the prompt holds. |
 
 ## Row test entries
 

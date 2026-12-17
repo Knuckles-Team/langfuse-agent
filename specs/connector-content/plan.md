@@ -55,6 +55,10 @@ The repository pre-commit hooks apply: `ruff-format`, `connector-standard`, `sec
 ## Production caller chain
 
 1. `CONN-LANGFUSE-AGENT-CONNECTOR-CONTENT-R001`: the `langfuse-mcp = scion_sdk.cli:serve` console script in `pyproject.toml` -> `scion_sdk.connector` entry point `langfuse_agent:connector` (`langfuse_agent/__init__.py` line 101) -> SDK-built server serving the packaged `langfuse_agent/skills`, `prompts` and `ontology` content.
+2. `CONN-LANGFUSE-AGENT-CONNECTOR-CONTENT-R006`: MCP `prompts/list` -> `langfuse_agent/prompts/langfuse-agent-evaluation-engineer.json` served by the SDK from the package.
+3. `CONN-LANGFUSE-AGENT-CONNECTOR-CONTENT-R007`: MCP `prompts/list` -> `langfuse_agent/prompts/langfuse-agent-operator.json` served by the SDK from the package.
+4. `CONN-LANGFUSE-AGENT-CONNECTOR-CONTENT-R008`: MCP `prompts/list` -> `langfuse_agent/prompts/langfuse-agent-platform-administrator.json` served by the SDK from the package.
+5. `CONN-LANGFUSE-AGENT-CONNECTOR-CONTENT-R009`: MCP `prompts/list` -> `langfuse_agent/prompts/langfuse-agent-prompt-engineer.json` served by the SDK from the package.
 
 ## Cross-repo seams
 
