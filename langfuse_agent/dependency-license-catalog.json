@@ -11,6 +11,7 @@
     "pytest-cov": "MIT",
     "pytest-timeout": "MIT",
     "rdflib": "BSD-3-Clause",
+    "setuptools": "MIT",
     "pytest-xdist": "MIT",
     "requests": "Apache-2.0"
   }
