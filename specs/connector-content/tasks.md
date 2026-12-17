@@ -24,3 +24,4 @@ Each task line reads `- [ ] T001 [P] [US1] <ID>-R012.4 description`. Order is pr
 - [ ] T018 [US1] CONN-LANGFUSE-AGENT-CONNECTOR-CONTENT-R003.16 Regenerate the client and the served surface from the pinned Langfuse openapi.yml so the 4 method-mismatched bindings match the spec's methods; bound test `tests/test_surface_contracts.py::test_method_mismatches_are_reconciled` (planned).
 - [ ] T019 [US1] CONN-LANGFUSE-AGENT-CONNECTOR-CONTENT-R004 Serve the surface through the package aggregator: keep the declaration module as the re-export, keep the served surface byte-identical and bind the differential test.
 - [ ] T020 [US1] CONN-LANGFUSE-AGENT-CONNECTOR-CONTENT-R005 Cover every declared requirement in the wheel license catalog and bind the SBOM test.
+- [ ] T021 [US1] CONN-LANGFUSE-AGENT-CONNECTOR-CONTENT-R006 The connector declares what it provides to the core.
