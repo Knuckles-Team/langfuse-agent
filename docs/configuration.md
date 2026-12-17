@@ -65,6 +65,36 @@ The checked-in examples use `localhost` for loopback-only development and the
 reserved `example.invalid` domain for replaceable network endpoints. Neither is
 a production endpoint.
 
+## Additional settings
+
+These settings are read directly by the package.
+
+| Setting | Default | Meaning |
+|---|---|---|
+| `LANGFUSE_BASE_URL` | unset | The official Langfuse variable for the server address. When set it wins over `LANGFUSE_HOST`. |
+| `LANGFUSE_PUBLIC_KEY` / `LANGFUSE_SECRET_KEY` | unset | Project keys. A launcher that resolves the `*_REF` settings above injects these into the child process; do not set them in checked-in files. |
+| `LANGFUSE_REQUEST_TIMEOUT_SECONDS` | `30` | Seconds to wait for Langfuse. Invalid values fall back to 30 and the result is clamped to the range 1 to 120. |
+| `LANGFUSE_CAPTURE_CONTENT` | `false` | Keep prompt and response content when true (`1`, `true`, `yes`, `on`); any other value than those or `0`, `false`, `no`, `off` is rejected. |
+| `LANGFUSE_KG_AUTO_INGEST` | `false` | Opt in to graph persistence; it also needs `LANGFUSE_PERSISTENCE_HMAC_KEY_REF`. |
+
+## Tool surface and toggles
+
+`MCP_TOOL_MODE` selects the tool surface: `intent` (default), `condensed`,
+`verbose` or `both`. Tool groups can be turned off with these toggles, each
+`True` by default:
+
+| Toggle | Group |
+|---|---|
+| `LANGFUSE_OBSERVABILITYTOOL` | Observation, tracing and runtime-posture tools |
+| `LANGFUSE_DATASETSTOOL` | Datasets and annotation queues |
+| `LANGFUSE_PROMPTS_MODELSTOOL` | Prompt templates and model connections |
+| `LANGFUSE_MANAGEMENTTOOL` | Comments, user directory and project management |
+| `LANGFUSE_KGTOOL` | `langfuse_ingest` |
+
+To expose fewer tools, the SDK also reads `MCP_ENABLED_TOOLS`,
+`MCP_DISABLED_TOOLS`, `MCP_ENABLED_TAGS` and `MCP_DISABLED_TAGS` (comma-separated
+lists).
+
 ## TLS trust
 
 Certificate and hostname verification are required. System trust is used when
