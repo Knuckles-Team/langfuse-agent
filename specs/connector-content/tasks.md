@@ -29,3 +29,4 @@ Each task line reads `- [ ] T001 [P] [US1] <ID>-R012.4 description`. Order is pr
 - [ ] T023 [US1] CONN-LANGFUSE-AGENT-CONNECTOR-CONTENT-R008 Platform administrator agent: administer Langfuse projects, keys, storage and access.
 - [ ] T024 [US1] CONN-LANGFUSE-AGENT-CONNECTOR-CONTENT-R009 Prompt engineer agent: version prompts and model definitions safely and promote them by label.
 - [ ] T025 [US1] CONN-LANGFUSE-AGENT-CONNECTOR-CONTENT-R010 The connector declares what it provides to the core.
+- [ ] T026 [US1] CONN-LANGFUSE-AGENT-CONNECTOR-CONTENT-R011 Every hand-written tool states its effect: read, write or destructive.
