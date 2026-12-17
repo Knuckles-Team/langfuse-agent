@@ -1,4 +1,4 @@
-"""Every hand-written tool states its effect (CONN-LANGFUSE-AGENT-CONNECTOR-CONTENT-R010)."""
+"""Every hand-written tool states its effect (CONN-LANGFUSE-AGENT-CONNECTOR-CONTENT-R011)."""
 
 from __future__ import annotations
 
@@ -9,7 +9,7 @@ import sys
 import pytest
 from scion_sdk.mcp.declared_effects import declared_effects
 
-pytestmark = pytest.mark.spec("CONN-LANGFUSE-AGENT-CONNECTOR-CONTENT-R010")
+pytestmark = pytest.mark.spec("CONN-LANGFUSE-AGENT-CONNECTOR-CONTENT-R011")
 
 PACKAGE = "langfuse_agent"
 
