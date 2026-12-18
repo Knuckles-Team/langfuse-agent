@@ -2,9 +2,10 @@
 
 from __future__ import annotations
 
-import importlib.util
 import re
 from pathlib import Path
+
+import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 PRIVATE_IPV4 = re.compile(
@@ -27,26 +28,41 @@ def test_public_deployment_examples_are_environment_neutral() -> None:
         assert MACHINE_HOME.search(content) is None, relative
 
 
-def test_readme_tool_inventory_matches_current_generator() -> None:
-    script = ROOT / "scripts" / "generate_readme_tools.py"
-    spec = importlib.util.spec_from_file_location("generate_readme_tools", script)
-    assert spec is not None and spec.loader is not None
-    generator = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(generator)
+def _served_tool_names() -> set[str]:
+    import asyncio
 
-    methods = generator._api_methods()
-    assert len(generator.CONDENSED) == 2
-    assert len(methods) == 81
-    served = {name for name, _ in generator.CONDENSED} | {
-        f"langfuse_{name}" for name, _ in methods
-    }
+    from scion_sdk.connector import build_server
+
+    mcp = build_server("langfuse_agent", command_args=[])[1]
+    return {tool.name for tool in asyncio.run(mcp.list_tools())}
+
+
+@pytest.mark.spec("CONN-LANGFUSE-AGENT-CONNECTOR-CONTENT-R012")
+def test_the_docs_state_the_served_tool_total_and_name_only_served_tools() -> None:
+    served = _served_tool_names()
+    action_routed = {"langfuse_ingest", "langfuse_runtime_posture"}
+    assert action_routed <= served
+    total, typed = len(served), len(served - action_routed)
+    assert (total, typed) == (83, 81)
 
     # The generated README states the served total and names only served tools.
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
-    assert f"{len(served)} tools;" in readme
+    assert f"{total} tools;" in readme
     named = set(re.findall(r"`(langfuse_[a-z0-9_]+)`", readme))
     assert named
     assert named <= served, sorted(named - served)
+
+    # The hand-written pages state the same counts and name only served tools.
+    stated = f"{len(action_routed)} action-routed and {typed} one-to-one"
+    usage = (ROOT / "docs" / "usage.md").read_text(encoding="utf-8")
+    index = (ROOT / "docs" / "index.md").read_text(encoding="utf-8")
+    assert f"{len(action_routed)} action-routed tools and {typed}\none-to-one" in usage
+    assert f"({total} in all)" in usage
+    assert stated in index
+    for page in (usage, index):
+        named = set(re.findall(r"`(langfuse_[a-z0-9_]+)`", page))
+        assert named <= served, sorted(named - served)
+    assert re.findall(r"`(langfuse_[a-z0-9_]+)`", usage)
 
 
 def test_local_documentation_links_resolve() -> None:

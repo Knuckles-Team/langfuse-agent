@@ -6,26 +6,26 @@ tool surface and ecosystem role are in [Overview](overview.md).
 
 ## As an MCP server
 
-Once [deployed](deployment.md), the catalog contains 5 action-routed tools and 81
-one-to-one API tools. The default `intent` surface keeps those exact tools out of
+Once [deployed](deployment.md), the catalog contains 2 action-routed tools and 81
+one-to-one API tools (83 in all). The default `intent` surface keeps those exact tools out of
 the initial model context and discloses them on demand. Reads work with the platform
 connection and a valid API key pair; each domain is toggled with its `*_TOOL`
 setting.
 
 | Group | Tools |
 |---|---|
-| Observability | `trace_list`, `trace_get`, `observations_get_many`, `scores_get_many`, `sessions_list`, `metrics_metrics` |
-| Datasets | `datasets_list`, `datasets_get`, `dataset_items_list`, `dataset_run_items_list` |
-| Prompts & Models | `prompts_list`, `prompts_get`, `models_list`, `models_get` |
-| Management | `projects_get`, `organizations_get_organization_memberships`, `comments_get`, `health_health` |
-| Annotation queues | `annotation_queues_list`, `annotation_queues_get` |
-| OpenTelemetry | `opentelemetry_export_traces` |
+| Observability | `langfuse_trace_list`, `langfuse_trace_get`, `langfuse_observations_get_many`, `langfuse_scores_get_many`, `langfuse_sessions_list`, `langfuse_metrics_get` |
+| Datasets | `langfuse_datasets_list`, `langfuse_datasets_get`, `langfuse_dataset_items_list`, `langfuse_dataset_run_items_list` |
+| Prompts & Models | `langfuse_prompts_list`, `langfuse_prompts_get`, `langfuse_models_list`, `langfuse_models_get` |
+| Management | `langfuse_projects_get`, `langfuse_organizations_get_organization_memberships`, `langfuse_comments_get`, `langfuse_health_health` |
+| Annotation queues | `langfuse_annotation_queues_list_queues`, `langfuse_annotation_queues_get_queue` |
+| OpenTelemetry | `langfuse_opentelemetry_export_traces` |
 
 Example agent prompts that map onto these tools:
 
-- *"List the most recent traces for this project"* → `trace_list`
-- *"Show the scores attached to trace `<id>`"* → `scores_get_many`
-- *"What datasets are configured?"* → `datasets_list`
+- *"List the most recent traces for this project"* → `langfuse_trace_list`
+- *"Show the scores attached to trace `<id>`"* → `langfuse_scores_get_many`
+- *"What datasets are configured?"* → `langfuse_datasets_list`
 
 ## As a Python API
 

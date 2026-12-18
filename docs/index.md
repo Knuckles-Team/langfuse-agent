@@ -20,7 +20,7 @@ deterministic MCP tools and a Pydantic-AI agent server. It provides:
 
 - **`LangfuseApi`** — a `requests`-based REST facade over the Langfuse API, organized
   by domain (observability, datasets, prompts/models, management, annotation queues).
-- **A current catalog of 5 action-routed and 81 one-to-one tools**
+- **A current catalog of 2 action-routed and 81 one-to-one tools (83 in all)**
   (`langfuse-mcp` console script): traces, observations, scores, sessions, datasets,
   prompts, models, projects, organizations, SCIM, graph ingestion, and the
   OpenTelemetry export surface. The default intent mode discloses exact tools only
