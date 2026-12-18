@@ -1335,6 +1335,8 @@ ROLES = (
 #: What each hand-written tool does: read, write (adds or edits, recoverable) or destructive
 #: (overwrites, deletes, sends, runs code or changes access); served as the tool's annotations.
 EFFECTS = {
+    "langfuse_dataset_items_create": "write",
+    "langfuse_datasets_create": "write",
     "langfuse_ingest": "write",
     "langfuse_runtime_posture": "read",
 }
