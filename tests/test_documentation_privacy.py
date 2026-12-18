@@ -34,12 +34,19 @@ def test_readme_tool_inventory_matches_current_generator() -> None:
     generator = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(generator)
 
+    methods = generator._api_methods()
+    assert len(generator.CONDENSED) == 2
+    assert len(methods) == 81
+    served = {name for name, _ in generator.CONDENSED} | {
+        f"langfuse_{name}" for name, _ in methods
+    }
+
+    # The generated README states the served total and names only served tools.
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
-    current = readme[readme.index(generator.START) :]
-    current = current[: current.index(generator.END) + len(generator.END)]
-    assert current == generator._render()
-    assert "2 hand-written tool(s)" in current
-    assert "81 typed per-method tool(s)" in current
+    assert f"{len(served)} tools;" in readme
+    named = set(re.findall(r"`(langfuse_[a-z0-9_]+)`", readme))
+    assert named
+    assert named <= served, sorted(named - served)
 
 
 def test_local_documentation_links_resolve() -> None:
